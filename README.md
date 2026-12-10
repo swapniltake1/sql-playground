@@ -339,3 +339,7 @@ Run independently in PostgreSQL 14+. The setup creates its own subscription_peri
 
 - [Public Procurement: Tender Evaluation, Contract Controls & Vendor Performance](daily/2026-11-27-public-procurement-tender-evaluation-contract-controls.sql) — ten PostgreSQL exercises covering revision-aware bid canonicalization, tender responsiveness, weighted technical/price scoring, deterministic award ranking, point-in-time vendor registration, approved/pending change-order exposure, PO/receipt/invoice three-way matching, milestone schedule variance, supplier spend concentration, and procurement/payment control exceptions.
 - Includes an isolated synthetic procurement schema with replayed, corrected, and tombstoned bids; vendor registration history; tenders and contracts; change orders; purchase orders, receipts and invoices; milestone and payment data. Solutions explain tombstone-safe window deduplication, EXISTS-based eligibility, window scoring/ranking, grain-safe pre-aggregation, partial/composite indexes, and EXPLAIN (ANALYZE, BUFFERS) performance analysis. Run independently in PostgreSQL 14+.
+
+### Daily Practice — 2026-12-10
+
+- [Pipeline SLA Attribution, Retry-Aware Metrics & Percentile Diagnostics](daily/2026-12-10-pipeline-sla-attribution-retry-diagnostics.sql) — 10 PostgreSQL interview exercises covering end-to-end duration, scheduler delay, latest-attempt selection, SLA compliance, P50/P95 latency, retry recovery, watermark freshness, daily operations summaries, top error classes, and a consolidated exception feed.
