@@ -343,3 +343,9 @@ Run independently in PostgreSQL 14+. The setup creates its own subscription_peri
 ### Daily Practice — 2026-12-10
 
 - [Pipeline SLA Attribution, Retry-Aware Metrics & Percentile Diagnostics](daily/2026-12-10-pipeline-sla-attribution-retry-diagnostics.sql) — 10 PostgreSQL interview exercises covering end-to-end duration, scheduler delay, latest-attempt selection, SLA compliance, P50/P95 latency, retry recovery, watermark freshness, daily operations summaries, top error classes, and a consolidated exception feed.
+
+
+### Daily SQL Practice — 2026-12-11: Maritime Port & Container Terminal Operations
+
+- [Maritime Port Operations: Yard Dwell, Berth Productivity & Demurrage](daily/2026-12-11-maritime-port-container-terminal-operations.sql) — ten PostgreSQL exercises covering revision-aware move and gate-event canonicalization, container lifecycle/location reconstruction, vessel berth turnaround, crane-move productivity, yard dwell, point-in-time demurrage tariffs, invoice reconciliation, lifecycle scan exceptions, cargo dwell concentration, and a consolidated terminal operations queue.
+- Includes an isolated synthetic port schema with vessel calls, containers, replayed/corrected/voided move events, gate scans, effective-dated tariff records, and customer invoices. Reference solutions explain tombstone-safe deduplication, grain-safe aggregation, LATERAL tariff lookup, window analytics, composite/partial indexes, and EXPLAIN (ANALYZE, BUFFERS) performance analysis. Run independently in PostgreSQL 14+.
