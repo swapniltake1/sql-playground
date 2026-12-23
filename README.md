@@ -223,7 +223,7 @@ Run independently in PostgreSQL 14+. Execute Q1-Q8 in order; Q5 attaches the Dec
 ### Daily SQL Practice — 2026-11-06: Transactional Outbox & Reliable Event Delivery
 
 - [Transactional Outbox, Concurrent Delivery, Retries & Idempotent Consumers](daily/2026-11-06-transactional-outbox-delivery.sql) — eight PostgreSQL exercises covering atomic business/event writes, concurrent publisher claims with `FOR UPDATE SKIP LOCKED`, lease recovery, broker acknowledgements, capped exponential retry, dead-letter handling, consumer inbox idempotency, backlog observability, and bounded retention cleanup.
-- Includes isolated order/outbox sample tables with ready, leased, retry-wait, published, and exhausted events; runnable SQL solutions; expected control assertions; partial-index and query-plan guidance; and production interview follow-ups. Run independently in PostgreSQL 14+ in a disposable database.
+- Includes isolated order/outbox sample tables with ready, leased, retry-wait, published, and exhausted events; runnable SQL solutions; expected control assertions; partial-index and query-plan guidance; and production interview follow-ups. Run independently in PostgreSQL 15+ in a disposable database.
 
 
 ### Daily SQL Practice — 2026-11-11: Marketplace Seller Payout Reconciliation
