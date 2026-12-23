@@ -231,10 +231,14 @@ WITH latest_inspection AS (
   FROM inspections
   ORDER BY return_id,revision_no DESC,ingested_at DESC,inspection_id DESC
 ),
+return_lines AS (
+  SELECT DISTINCT return_id,order_line_id
+  FROM return_events
+),
 restock AS (
   SELECT ol.warehouse_id,ol.sku,SUM(ol.quantity) AS recoverable_units
   FROM latest_inspection i
-  JOIN return_events e ON e.return_id=i.return_id
+  JOIN return_lines e USING(return_id)
   JOIN order_lines ol ON ol.order_line_id=e.order_line_id
   WHERE i.disposition='RESTOCK'
   GROUP BY ol.warehouse_id,ol.sku
