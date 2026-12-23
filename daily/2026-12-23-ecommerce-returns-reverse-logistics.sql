@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Daily SQL Practice — 2026-12-23
 -- E-commerce Returns, Refund Controls & Reverse Logistics Analytics
--- PostgreSQL 14+
+-- PostgreSQL 15+
 --
 -- Run in a disposable database. The script recreates only its own schema.
 -- Dataset includes partial returns, replayed/corrected events, inspection
