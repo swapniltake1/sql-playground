@@ -343,24 +343,26 @@ ORDER BY budget_used_pct DESC NULLS LAST;
 -- and a minimum absolute increase of $40. Use prior observations only.
 -- Optimization: a window frame avoids a self-join; the current day is excluded
 -- so the spike cannot inflate its own baseline.
-WITH baseline AS (
-    SELECT d.*,
-           PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY net_cost_usd)
-             OVER (
-               PARTITION BY resource_id
-               ORDER BY cost_date
-               ROWS BETWEEN 7 PRECEDING AND 1 PRECEDING
-             ) AS prior_median
-    FROM daily_resource_cost d
-)
-SELECT resource_id, cost_date, net_cost_usd,
-       ROUND(prior_median::numeric,2) AS prior_median_usd,
-       ROUND((net_cost_usd-prior_median)::numeric,2) AS excess_usd
-FROM baseline
-WHERE prior_median IS NOT NULL
-  AND net_cost_usd > 2*prior_median
-  AND net_cost_usd-prior_median >= 40
-ORDER BY cost_date, resource_id;
+SELECT d.resource_id, d.cost_date, d.net_cost_usd,
+       ROUND(b.prior_median::numeric,2) AS prior_median_usd,
+       ROUND((d.net_cost_usd-b.prior_median)::numeric,2) AS excess_usd
+FROM daily_resource_cost d
+CROSS JOIN LATERAL (
+    SELECT PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY prior.net_cost_usd)
+             AS prior_median
+    FROM (
+        SELECT p.net_cost_usd
+        FROM daily_resource_cost p
+        WHERE p.resource_id=d.resource_id
+          AND p.cost_date<d.cost_date
+        ORDER BY p.cost_date DESC
+        LIMIT 7
+    ) prior
+) b
+WHERE b.prior_median IS NOT NULL
+  AND d.net_cost_usd > 2*b.prior_median
+  AND d.net_cost_usd-b.prior_median >= 40
+ORDER BY d.cost_date, d.resource_id;
 
 -- Q7. Rank top cost drivers within each account.
 -- Problem: rank services by net spend and calculate cumulative share of account
@@ -483,14 +485,24 @@ ORDER BY projected_month_end_usd DESC;
 -- untagged/unowned resources into a single actionable exception feed.
 -- Optimization: normalize each control to the same narrow shape with UNION ALL;
 -- UNION ALL avoids an unnecessary distinct sort because controls are independent.
-WITH budget_spend AS (
+WITH ranked_lines AS (
+    SELECT c.*,
+           ROW_NUMBER() OVER (
+             PARTITION BY source_line_id
+             ORDER BY revision_no DESC, ingested_at DESC, line_item_id DESC
+           ) AS rn
+    FROM cost_line_items c
+),
+canonical_lines AS (
+    SELECT * FROM ranked_lines WHERE rn=1 AND NOT is_void
+),
+budget_spend AS (
     SELECT b.team_id, b.budget_usd,
            COALESCE(SUM(c.amount_usd),0) AS spend_usd
     FROM monthly_budgets b
     LEFT JOIN resources r ON r.owner_team_id=b.team_id AND NOT r.is_shared
-    LEFT JOIN cost_line_items c ON c.resource_id=r.resource_id
+    LEFT JOIN canonical_lines c ON c.resource_id=r.resource_id
       AND c.invoice_month=b.budget_month
-      AND c.revision_no=1 AND NOT c.is_void
     WHERE b.budget_month=DATE '2026-12-01'
     GROUP BY b.team_id,b.budget_usd
 ),
