@@ -146,15 +146,6 @@ WITH ranked AS (
   FROM meter_samples m
 ), live AS (
   SELECT * FROM ranked WHERE rn=1 AND NOT is_deleted
-), bounds AS (
-  SELECT session_id, min(cumulative_kwh) FILTER
-      (WHERE sampled_at = first_value(sampled_at) OVER w) AS first_read,
-         max(cumulative_kwh) FILTER
-      (WHERE sampled_at = last_value(sampled_at) OVER w) AS last_read
-  FROM live
-  WINDOW w AS (PARTITION BY session_id ORDER BY sampled_at
-               ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)
-  GROUP BY session_id
 )
 SELECT session_id, max(cumulative_kwh)-min(cumulative_kwh) AS delivered_kwh
 FROM live GROUP BY session_id ORDER BY session_id;
