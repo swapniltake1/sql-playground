@@ -159,21 +159,21 @@ INSERT INTO tel_roaming_cdrs VALUES
 -- FROM base WHERE n>=2 ORDER BY risk_rank, cell_id;
 -- Optimization: compute counts once at cell grain; rank the small aggregate, not raw events.
 
--- Q4. Find subscribers whose daily data usage exceeds their plan allowance.
+-- Q4. Find subscribers whose month-to-date data usage exceeds their monthly plan allowance.
 -- Solution:
 -- WITH usage AS (
 --   SELECT subscriber_id, sum(quantity) FILTER (WHERE usage_type='DATA') AS data_gb
 --   FROM tel_usage_events
 --   WHERE occurred_at >= timestamptz '2026-01-01 00:00+00'
---     AND occurred_at <  timestamptz '2026-01-02 00:00+00'
+--     AND occurred_at <  timestamptz '2026-02-01 00:00+00'
 --   GROUP BY subscriber_id
 -- )
 -- SELECT s.subscriber_id, s.plan_code, s.monthly_data_gb, u.data_gb
 -- FROM usage u JOIN tel_subscribers s USING (subscriber_id)
 -- WHERE u.data_gb > s.monthly_data_gb;
 -- Optimization: apply a half-open timestamp range to the fact table and aggregate before joining.
--- Note: this exercise compares one day's GB with a monthly allowance only as a threshold
--- demonstration; production rating must compare usage to the correct billing-cycle balance.
+-- Note: the sample covers the full January billing cycle; production rating must align
+-- the range to each subscriber's actual billing-cycle boundaries.
 
 -- Q5. Canonicalize roaming CDRs and reconcile partner wholesale totals by partner/country.
 -- Solution:
