@@ -109,14 +109,8 @@ ORDER BY experiment_id,user_id;
 -- -----------------------------------------------------------------------------
 -- Q2. Detect users assigned to more than one active variant over time.
 -- -----------------------------------------------------------------------------
-WITH latest AS (
-  SELECT DISTINCT ON (experiment_id,user_id)
-         experiment_id,user_id,variant_key,is_deleted
-  FROM ff_assignments
-  ORDER BY experiment_id,user_id,assignment_version DESC,assigned_at DESC,assignment_id DESC
-)
-SELECT experiment_id,user_id,COUNT(DISTINCT variant_key) AS variant_count
-FROM latest
+SELECT experiment_id,user_id,COUNT(DISTINCT variant_key) AS variants_seen
+FROM ff_assignments
 WHERE NOT is_deleted
 GROUP BY experiment_id,user_id
 HAVING COUNT(DISTINCT variant_key)>1;
@@ -143,11 +137,18 @@ WITH a AS (
          experiment_id,user_id,variant_key,is_deleted
   FROM ff_assignments
   ORDER BY experiment_id,user_id,assignment_version DESC,assigned_at DESC,assignment_id DESC
+), metric_ranked AS (
+  SELECT m.*,ROW_NUMBER() OVER (
+    PARTITION BY experiment_id,user_id,metric_key,observed_at
+    ORDER BY source_version DESC,observation_id DESC
+  ) AS rn
+  FROM ff_metric_observations m
+  WHERE observed_at >= '2026-12-01 00:00+00'
 ), m AS (
   SELECT experiment_id,user_id,
          MAX(metric_value) FILTER (WHERE metric_key='purchase_conversion') AS converted
-  FROM ff_metric_observations
-  WHERE NOT is_deleted AND observed_at >= '2026-12-01 00:00+00'
+  FROM metric_ranked
+  WHERE rn=1 AND NOT is_deleted
   GROUP BY experiment_id,user_id
 )
 SELECT a.experiment_id,a.variant_key,COUNT(*) AS assigned_users,
